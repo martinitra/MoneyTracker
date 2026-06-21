@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Tracker App</title>
+  <style>
+    /* Dark Theme & Core Settings */
+    body { 
+      margin: 0; 
+      font-family: Arial, sans-serif; 
+      background: #121b22; 
+      color: #e9edef; 
+    }
+
+    /* Fixed Top App Header Bar */
+    .top-bar { 
+      position: fixed; 
+      top: 0; 
+      width: 100%; 
+      background: #008069; 
+      box-sizing: border-box;
+      padding: 12px 16px; 
+      display: flex; 
+      align-items: center; 
+      font-size: 20px; 
+      font-weight: bold; 
+      z-index: 1000; 
+    }
+
+    /* Header Anchor Gaps Styling */
+    .header-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Yellow Gap: Notification Bell Container */
+    .bell-gap { 
+      font-size: 18px; 
+      cursor: pointer; 
+      background: #ffcc00; 
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      color: #111;
+    }
+
+    /* White Profile Circle Gap */
+    .profile-gap {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      color: #111;
+    }
+
+    /* Three Dots Action Dropdown Button */
+    .three-dots-btn {
+      font-size: 22px;
+      cursor: pointer;
+      padding: 0 4px;
+      user-select: none;
+    }
+
+    /* Dropdown Options Popup Menu */
+    .options-dropdown {
+      display: none;
+      position: absolute;
+      top: 50px;
+      right: 16px;
+      background: #233138;
+      border-radius: 4px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      padding: 6px 0;
+      min-width: 165px;
+      z-index: 1001;
+    }
+
+    .dropdown-item {
+      padding: 12px 16px;
+      font-size: 15px;
+      color: #e9edef;
+      cursor: pointer;
+      font-weight: normal;
+    }
+
+    .dropdown-item:hover {
+      background: #182229;
+    }
+
+    /* Fixed Bottom App Navigation Bar */
+    .bottom-bar { 
+      position: fixed; 
+      bottom: 0; 
+      width: 100%; 
+      background: #1f2c34; 
+      display: flex; 
+      justify-content: space-around; 
+      padding: 10px 0; 
+      z-index: 1000;
+      border-top: 1px solid #2a3942;
+    }
+
+    .bottom-bar button { 
+      background: none; 
+      border: none; 
+      color: #8696a0; 
+      font-size: 14px; 
+      cursor: pointer; 
+      font-weight: bold;
+    }
+
+    .bottom-bar button.active-tab {
+      color: #00a884;
+    }
+
+    /* Main View Area Routing Panels */
+    .content { 
+      margin-top: 65px; 
+      margin-bottom: 75px; 
+      padding: 16px; 
+    }
+
+    .content h2 {
+      font-size: 18px;
+      color: #8696a0;
+      text-transform: uppercase;
+      margin-top: 0;
+      margin-bottom: 15px;
+    }
+
+    /* Total Progress Line Summary Container */
+    .total-tracker-card {
+      background: #1f2c34;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 20px;
+    }
+
+    .tracker-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: #8696a0;
+      margin-bottom: 6px;
+    }
+
+    .progress-bar-line {
+      width: 100%;
+      height: 8px;
+      background: #2a3942;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #00a884;
+      width: 40%; /* Track progress dynamically */
+      transition: width 0.4s ease-in-out;
+    }
+
+    /* App Dynamic List Rows */
+    .chat-row { 
+      display: flex; 
+      align-items: center; 
+      background: #1f2c34; 
+      color: #e9edef;
+      padding: 12px; 
+      border-radius: 10px; 
+      margin-bottom: 10px; 
+      border-left: 4px solid #8696a0;
+    }
+
+    .chat-row.paid-full { border-left-color: #00a884; }
+    .chat-row.overdue-alert { border-left-color: #ff9f43; }
+
+    .avatar { 
+      width: 40px; 
+      height: 40px; 
+      background: #2a3942; 
+      border-radius: 50%; 
+      margin-right: 12px; 
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .row-info {
+      flex: 1;
+    }
+
+    .row-title {
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+
+    .row-subtitle {
+      font-size: 13px;
+      color: #8696a0;
+    }
+
+    .status { 
+      margin-left: auto; 
+      font-weight: bold; 
+      font-size: 13px;
+      text-align: right;
+    }
+
+    .late-text { color: #ff9f43; }
+    .paid-text { color: #00a884; }
+
+    /* Forms and Inputs Styles */
+    .notif-bubble { 
+      background: #1f2c34; 
+      color: #e9edef; 
+      padding: 12px; 
+      border-radius: 10px; 
+      margin-bottom: 10px; 
+      border-left: 3px solid #00a884;
+    }
+    
+    .notif-bubble.alert-type {
+      border-left-color: #ff9f43;
+    }
+
+    .step { 
+      display: none; 
+      background: #1f2c34; 
+      color: #e9edef; 
+      padding: 16px; 
+      border-radius: 10px; 
+      margin-bottom: 10px; 
+    }
+    
+    .active { display: block; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: #8696a0;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"], input[type="number"], input[type="password"], select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px;
+      background: #2a3942;
+      border: 1px solid #233138;
+      border-radius: 6px;
+      color: white;
+      margin-bottom: 15px;
+      outline: none;
+    }
+
+    button.action-btn {
+      background: #00a884;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button.back-btn {
+      background: transparent;
+      color: #8696a0;
+      border: 1px solid #2a3942;
+      padding: 10px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-right: 8px;
+    }
+
+    #details {
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top App Bar Frame Header Component -->
+  <div class="top-bar">
+    <div>Payment Tracker</div>
+    <div class="header-right">
+      <!-- Yellow Notification Gap -->
+      <div class="bell-gap" title="Notifications" onclick="showPage('notifications')">🔔</div>
+      <!-- Pure White Profile Circle Gap -->
+      <div class="profile-gap" title="Settings" onclick="showPage('settings')">👤</div>
+      <!-- Three Dots Options Button -->
+      <div class="three-dots-btn" onclick="toggleDropdown(event)">⋮</div>
+    </div>
+
+    <!-- Context Popover Dropdown Menu Frame -->
+    <div id="optionsMenu" class="options-dropdown">
+      <div class="dropdown-item" onclick="handleMenuAction('New Property')">New Business Group</div>
+      <div class="dropdown-item" onclick="handleMenuAction('Penalty Rules Configuration')">Penalty Rules</div>
+      <div class="dropdown-item" onclick="handleMenuAction('Export Financial Ledger')">Export Ledger</div>
+      <div class="dropdown-item" onclick="handleMenuAction('System Refresh')">Refresh List</div>
+    </div>
+  </div>
+
+  <!-- Dashboard View Panel Panel Component -->
+  <div id="dashboard" class="content">
+    <h2>Total Money</h2>
+    <!-- Top Global Collections Progress Line Component -->
+    <div class="total-tracker-card">
+      <div class="tracker-meta">
+        <span>Global Collection Progress</span>
+        <span id="global-percent-text">40% Full</span>
+      </div>
+      <div class="progress-bar-line">
+        <div id="global-progress-line" class="progress-fill" style="width: 40%;"></div>
+      </div>
+    </div>
+
+    <!-- Active Client Portfolios Log Rows -->
+    <div class="chat-row"><div class="avatar">🏢</div><div class="row-info"><div class="row-title">House A</div><div class="row-subtitle">Target: 100,000 | Paid: 50,000 UGX</div></div><div class="status">50%</div></div>
+    <div class="chat-row overdue-alert"><div class="avatar">🏢</div><div class="row-info"><div class="row-title">Shop B</div><div class="row-subtitle">Target: 100,000 | Paid: 0 UGX</div></div><div class="status late-text">⚠️ Late (7 Days)</div></div>
+    <div class="chat-row paid-full"><div class="avatar">🏢</div><div class="row-info"><div class="row-title">Farm C</div><div class="row-subtitle">Target: 50,000 | Paid: 50,000 UGX</div></div><div class="status paid-text">Paid ✅</div></div>
+  </div>
+
+  <!-- Clients View (Multi-step Verification Registration Engine) -->
+  <div id="clients" class="content" style="display:none;">
+    <h2>Client Registration</h2>
+    
+    <div id="step1" class="step active">
+      <h3>Step 1: Personal Info</h3>
+      <label>Full Name:</label><input type="text" placeholder="Enter name">
+      <label>Phone Number:</label><input type="text" placeholder="Enter mobile number">
+      <label>Email Address:</label><input type="text" placeholder="Enter email address">
+      <button class="action-btn" onclick="nextStep(2)">Next</button>
+    </div>
+    
+    <div id="step2" class="step">
+      <h3>Step 2: Upload Photo</h3>
+      <label>Select Tenant Portrait Photo:</label>
+      <input type="file" accept="image/*" style="color:#8696a0; margin-bottom:20px;"><br>
+      <button class="back-btn" onclick="nextStep(1)">Back</button>
+      <button class="action-btn" onclick="nextStep(3)">Next</button>
+    </div>
+    
+    <div id="step3" class="step">
+      <h3>Step 3: Upload ID Card</h3>
+      <label>Select Verification National ID Document Scan:</label>
+      <input type="file" accept="image/*" style="color:#8696a0; margin-bottom:20px;"><br>
+      <button class="back-btn" onclick="nextStep(2)">Back</button>
+      <button class="action-btn" onclick="nextStep(4)">Next</button>
+    </div>
+    
+    <div id="step4" class="step">
+      <h3>Step 4: Confirm & Submit</h3>
